@@ -3,7 +3,6 @@
 # Includes: Namespace, Secrets, PVC (EBS), DB, Backend, Frontend
 # ==============================================================
 
-
 # ---- Namespace ----
 apiVersion: v1
 kind: Namespace
