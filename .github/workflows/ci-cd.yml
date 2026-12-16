@@ -180,7 +180,7 @@ jobs:
           directory: terraform/
           framework: terraform
           soft_fail: false
-          skip_check: CKV_AWS_39,CKV_AWS_58
+          skip_check: CKV_AWS_39 CKV_AWS_58
           output_format: cli
 
       - name: Run Checkov on Kubernetes manifests
