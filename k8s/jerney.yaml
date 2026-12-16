@@ -12,6 +12,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: jerney
 
+
 ---
 # ---- Database Secret ----
 # In production, use External Secrets Operator or Sealed Secrets.
