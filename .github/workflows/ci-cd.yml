@@ -170,6 +170,7 @@ jobs:
         with:
           directory: terraform/
           framework: terraform
+          download_external_modules: true
           soft_fail: false
           config_file: .checkov.yaml
           output_format: cli
