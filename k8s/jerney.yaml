@@ -19,6 +19,7 @@ metadata:
 # echo -n 'jerney_pass_2026' | base64 → amVybmV5X3Bhc3NfMjAyNg==
 # echo -n 'jerney_db' | base64 → amVybmV5X2Ri
 
+
 apiVersion: v1
 kind: Secret
 metadata:
@@ -200,7 +201,7 @@ spec:
               echo "DB is ready!"
       containers:
         - name: backend
-          image: ghcr.io/iam-veeramalla/Jerney/jerney-backend:75da1da
+          image: ghcr.io/kalim-patel/jerney/jerney-backend:648300f
           ports:
             - containerPort: 5000
               protocol: TCP
@@ -307,7 +308,7 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: frontend
-          image: ghcr.io/iam-veeramalla/Jerney/jerney-frontend:75da1da
+          image: ghcr.io/kalim-patel/jerney/jerney-frontend:648300f
           ports:
             - containerPort: 8080
               protocol: TCP
@@ -405,4 +406,5 @@ spec:
       ports:
         - port: 5000
           protocol: TCP
+          
           
