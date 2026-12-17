@@ -1,3 +1,4 @@
+
 # ==============================================================
 # Jerney - DevSecOps CI/CD Pipeline
 # Stages: Lint → SCA → Build → Image Scan → IaC Scan → Deploy
@@ -170,9 +171,9 @@ jobs:
         with:
           directory: terraform/
           framework: terraform
+          config_file: .checkov.yaml
           download_external_modules: true
           soft_fail: false
-          config_file: .checkov.yaml
           output_format: cli
           log_level: WARNING
 
