@@ -1,11 +1,7 @@
 # ==============================================================
 # Jerney - DevSecOps CI/CD Pipeline
+# Stages: Lint → SCA → Build → Image Scan → IaC Scan → Deploy
 # ==============================================================
-# Triggers on every push and pull request.
-# Stages: Lint → SCA → Build → Image Scan → IaC Scan → Deploy Manifest Update
-# ==============================================================
-
-
 
 name: Jerney DevSecOps Pipeline
 
@@ -15,26 +11,25 @@ on:
   pull_request:
     branches: ["*"]
 
-# Security: restrict default permissions to read-only
 permissions:
   contents: read
 
 env:
   DOCKER_REGISTRY: ghcr.io
-  BACKEND_IMAGE: ghcr.io/${{ github.repository }}/jerney-backend
-  FRONTEND_IMAGE: ghcr.io/${{ github.repository }}/jerney-frontend
+  BACKEND_IMAGE: ghcr.io/kalim-patel/jerney/jerney-backend
+  FRONTEND_IMAGE: ghcr.io/kalim-patel/jerney/jerney-frontend
 
 jobs:
-  # ==============================================================
+
   # STAGE 1: Linting
-  # ==============================================================
   lint:
-    name: "🔍 Lint Code"
+    name: "Lint Code"
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
       matrix:
         component: [backend, frontend]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -43,7 +38,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
+          cache: npm
           cache-dependency-path: "${{ matrix.component }}/package-lock.json"
 
       - name: Install dependencies
@@ -54,16 +49,15 @@ jobs:
         working-directory: ${{ matrix.component }}
         run: npm run lint
 
-  # ==============================================================
-  # STAGE 2: Software Composition Analysis (SCA) — Dependency Audit
-  # ==============================================================
+  # STAGE 2: Dependency Audit
   sca:
-    name: "🛡️ Dependency Audit"
+    name: "Dependency Audit"
     runs-on: ubuntu-latest
     needs: lint
     strategy:
       matrix:
         component: [backend, frontend]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -72,32 +66,29 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
+          cache: npm
           cache-dependency-path: "${{ matrix.component }}/package-lock.json"
 
       - name: Install dependencies
         working-directory: ${{ matrix.component }}
         run: npm ci
 
-      # npm audit for known vulnerabilities (fail on high/critical)
       - name: npm audit
         working-directory: ${{ matrix.component }}
         run: npm audit --audit-level=high || true
-        # `|| true` to not fail on moderate — adjust in prod
 
-  # ==============================================================
-  # STAGE 3: Build & Push Container Images
-  # ==============================================================
+  # STAGE 3: Build and Push Images
   build:
-    name: "🐳 Build ${{ matrix.component }}"
+    name: "Build ${{ matrix.component }}"
     runs-on: ubuntu-latest
     needs: sca
     permissions:
       contents: read
-      packages: write # Needed to push to GHCR
+      packages: write
     strategy:
       matrix:
         component: [backend, frontend]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -105,18 +96,18 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to GitHub Container Registry
+      - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata (tags, labels)
+      - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}/jerney-${{ matrix.component }}
+          images: ghcr.io/kalim-patel/jerney/jerney-${{ matrix.component }}
           tags: |
             type=sha,prefix=
             type=ref,event=branch
@@ -132,48 +123,44 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          # Security: provenance and SBOM
           provenance: true
           sbom: true
 
-  # ==============================================================
-  # STAGE 4: Container Image Scanning (Trivy)
-  # ==============================================================
+  # STAGE 4: Container Image Scan
   image-scan:
-    name: "🔬 Scan ${{ matrix.component }} Image"
+    name: "Scan ${{ matrix.component }} Image"
     runs-on: ubuntu-latest
     continue-on-error: true
     needs: build
     strategy:
       matrix:
         component: [backend, frontend]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Build image for scanning
-        run: |
-          docker build -t jerney-${{ matrix.component }}:scan ./${{ matrix.component }}
+        run: docker build -t jerney-${{ matrix.component }}:scan ./${{ matrix.component }}
 
-      - name: Run Trivy vulnerability scanner
+      - name: Run Trivy
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: "jerney-${{ matrix.component }}:scan"
-          format: "table"
+          image-ref: jerney-${{ matrix.component }}:scan
+          format: table
           exit-code: "1"
           ignore-unfixed: true
-          vuln-type: "os,library"
-          severity: "CRITICAL,HIGH"
-          timeout: "10m"
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          timeout: 10m
 
-  # ==============================================================
-  # STAGE 5: IaC Security Scan (Checkov) — Terraform + K8s
-  # ==============================================================
+  # STAGE 5: IaC Security Scan
   iac-scan:
-    name: "🏗️ IaC Security Scan"
+    name: "IaC Security Scan"
     runs-on: ubuntu-latest
     continue-on-error: true
     needs: lint
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -184,27 +171,27 @@ jobs:
           directory: terraform/
           framework: terraform
           soft_fail: false
-          skip_check: CKV_AWS_39,CKV_AWS_58  # Public EKS endpoint (intentional for dev)
+          config_file: .checkov.yaml
           output_format: cli
+          log_level: WARNING
 
-      - name: Run Checkov on Kubernetes manifests
+      - name: Run Checkov on Kubernetes
         uses: bridgecrewio/checkov-action@v12
         with:
           directory: k8s/
           framework: kubernetes
-          soft_fail: true  # Soft fail for K8s (some checks may not apply)
+          soft_fail: true
           output_format: cli
 
-  # ==============================================================
-  # STAGE 6: Dockerfile Lint (Hadolint)
-  # ==============================================================
+  # STAGE 6: Dockerfile Lint
   dockerfile-lint:
-    name: "📋 Dockerfile Lint"
+    name: "Dockerfile Lint"
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
       matrix:
         component: [backend, frontend]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -215,16 +202,15 @@ jobs:
           dockerfile: ${{ matrix.component }}/Dockerfile
           failure-threshold: warning
 
-  # ==============================================================
-  # STAGE 7: Update K8s Manifest with New Image Tag
-  # Only runs on push to main (not on PRs)
-  # ==============================================================
+  # STAGE 7: Update Kubernetes Manifest
   update-manifest:
-    name: "🚀 Update K8s Manifest"
+    name: "Update K8s Manifest"
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' 
+    needs: [build, image-scan, iac-scan, dockerfile-lint]
+    if: github.event_name == 'push' && success()
     permissions:
-      contents: write # Needed to push manifest changes
+      contents: write
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -233,25 +219,21 @@ jobs:
 
       - name: Get short SHA
         id: sha
-        run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+        run: echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Update K8s manifest with new image tags
+      - name: Update Kubernetes image tags
         run: |
           IMAGE_TAG=${{ steps.sha.outputs.short }}
 
-          # Find the line number of the backend container image
-          # (the image: line right after `- name: backend`)
           BACKEND_LINE=$(awk '/- name: backend/{found=1} found && /image:/{print NR; exit}' k8s/jerney.yaml)
-          echo "Backend image at line: ${BACKEND_LINE}"
-          sed -i "${BACKEND_LINE}s|.*|          image: ${BACKEND_IMAGE}:${IMAGE_TAG}|" k8s/jerney.yaml
-
-          # Find the line number of the frontend container image
-          # (the image: line right after `- name: frontend`)
           FRONTEND_LINE=$(awk '/- name: frontend/{found=1} found && /image:/{print NR; exit}' k8s/jerney.yaml)
-          echo "Frontend image at line: ${FRONTEND_LINE}"
+
+          test -n "$BACKEND_LINE"
+          test -n "$FRONTEND_LINE"
+
+          sed -i "${BACKEND_LINE}s|.*|          image: ${BACKEND_IMAGE}:${IMAGE_TAG}|" k8s/jerney.yaml
           sed -i "${FRONTEND_LINE}s|.*|          image: ${FRONTEND_IMAGE}:${IMAGE_TAG}|" k8s/jerney.yaml
 
-          echo "✅ Updated images to tag: ${IMAGE_TAG}"
           grep -n "image:" k8s/jerney.yaml
 
       - name: Commit and push manifest update
