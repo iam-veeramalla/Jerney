@@ -1,5 +1,4 @@
-# ---- Build stage ----
-FROM node:20-alpine AS build
+# ---- Build stage ----FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci && npm cache clean --force
@@ -8,7 +7,8 @@ RUN npm run build
 
 # ---- Production stage ----
 FROM nginx:stable-alpine AS production
-
+# Update Alpine packages to patched versions
+RUN apk upgrade --no-cache
 # Security: remove default nginx config
 RUN rm -rf /etc/nginx/conf.d/default.conf /usr/share/nginx/html/*
 
