@@ -19,6 +19,7 @@ metadata:
 # echo -n 'jerney_pass_2026' | base64 → amVybmV5X3Bhc3NfMjAyNg==
 # echo -n 'jerney_db' | base64 → amVybmV5X2Ri
 
+
 apiVersion: v1
 kind: Secret
 metadata:
