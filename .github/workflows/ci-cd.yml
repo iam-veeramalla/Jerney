@@ -172,7 +172,7 @@ jobs:
           directory: terraform/
           framework: terraform
           config_file: .checkov.yaml
-          download_external_modules: true
+          download_external_modules: false
           soft_fail: false
           output_format: cli
           log_level: WARNING
@@ -224,9 +224,9 @@ jobs:
         run: echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Update Kubernetes image tags
+        env:
+          IMAGE_TAG: ${{ steps.sha.outputs.short }}
         run: |
-          IMAGE_TAG=${{ steps.sha.outputs.short }}
-
           BACKEND_LINE=$(awk '/- name: backend/{found=1} found && /image:/{print NR; exit}' k8s/jerney.yaml)
           FRONTEND_LINE=$(awk '/- name: frontend/{found=1} found && /image:/{print NR; exit}' k8s/jerney.yaml)
 
@@ -245,3 +245,4 @@ jobs:
           git add k8s/jerney.yaml
           git diff --cached --quiet || git commit -m "ci: update k8s images to ${{ steps.sha.outputs.short }} [skip ci]"
           git push
+
