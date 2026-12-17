@@ -3,7 +3,6 @@
 # Includes: Namespace, Secrets, PVC (EBS), DB, Backend, Frontend
 # ==============================================================
 
-
 # ---- Namespace ----
 apiVersion: v1
 kind: Namespace
@@ -11,7 +10,6 @@ metadata:
   name: jerney
   labels:
     app.kubernetes.io/part-of: jerney
-
 
 ---
 # ---- Database Secret ----
@@ -202,7 +200,7 @@ spec:
               echo "DB is ready!"
       containers:
         - name: backend
-          image: ghcr.io/kalim-patel/Jerney/jerney-backend:a8cd34b
+          image: ghcr.io/iam-veeramalla/Jerney/jerney-backend:75da1da
           ports:
             - containerPort: 5000
               protocol: TCP
@@ -309,7 +307,7 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: frontend
-          image: ghcr.io/kalim-patel/Jerney/jerney-frontend:a8cd34b
+          image: ghcr.io/iam-veeramalla/Jerney/jerney-frontend:75da1da
           ports:
             - containerPort: 8080
               protocol: TCP
@@ -407,4 +405,5 @@ spec:
       ports:
         - port: 5000
           protocol: TCP
+          
           
