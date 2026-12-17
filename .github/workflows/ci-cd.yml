@@ -5,6 +5,7 @@
 # Stages: Lint → SCA → Build → Image Scan → IaC Scan → Deploy Manifest Update
 # ==============================================================
 
+
 name: Jerney DevSecOps Pipeline
 
 on:
