@@ -7,6 +7,11 @@ data "aws_availability_zones" "available" {
     name   = "opt-in-status"
     values = ["opt-in-not-required"]
   }
+
+  filter {
+    name   = "zone-id"
+    values = ["use1-az1", "use1-az2", "use1-az4"]
+  }
 }
 
 locals {
