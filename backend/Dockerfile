@@ -1,4 +1,3 @@
-
 # ---- Build stage ----
 FROM node:20-alpine AS build
 WORKDIR /app
@@ -12,7 +11,7 @@ FROM node:20-alpine AS production
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 # Security: remove unnecessary packages
-RUN apk --no-cache add dumb-init=1.2.5-r3
+RUN apk --no-cache add dumb-init
 
 WORKDIR /app
 
