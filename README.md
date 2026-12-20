@@ -372,4 +372,6 @@ Through this project, I gained practical experience in:
 - Troubleshooting application deployments and Kubernetes workloads.
 - Understanding the complete flow from source-code changes to application deployment.
 
+**Repository:** [Kalim Patel — Jerney](https://github.com/kalim-patel/Jerney)
 
+**DevSecOps Branch:** [View implementation](https://github.com/kalim-patel/Jerney/tree/devops)
