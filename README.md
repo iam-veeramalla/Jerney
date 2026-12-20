@@ -372,15 +372,4 @@ Through this project, I gained practical experience in:
 - Troubleshooting application deployments and Kubernetes workloads.
 - Understanding the complete flow from source-code changes to application deployment.
 
-## 🙏 Acknowledgement
-
-The original Jerney application and learning resource were created by [Ravi Veeramalla](https://github.com/iam-veeramalla).
-
-This repository is based on the original project, with the DevSecOps infrastructure, containerization, CI/CD, security scanning, and GitOps implementation developed as part of my hands-on learning.
-
----
-
-**Repository:** [Kalim Patel — Jerney](https://github.com/kalim-patel/Jerney)
-
-**DevSecOps Branch:** [View implementation](https://github.com/kalim-patel/Jerney/tree/devops)
 
