@@ -97,6 +97,7 @@ kubectl get nodes
 The frontend and backend are packaged as separate Docker images.
 
 ### Frontend
+
 - React application built using Vite.
 - Multi-stage Docker build.
 - Nginx serves the production build.
@@ -104,6 +105,7 @@ The frontend and backend are packaged as separate Docker images.
 - Exposes port `8080` inside the container.
 
 ### Backend
+
 - Node.js and Express REST API.
 - Multi-stage Docker build.
 - Uses Alpine-based images.
@@ -202,8 +204,8 @@ flowchart TD
     B --> C["Dependency Audit"]
     C --> D["Build Docker Images"]
     D --> E["Push Images to GHCR"]
-    E --> F["Trivy Image Scan"]
-    B --> G["Checkov IaC Scan"]
+    E --> F["Trivy Scan (separate local image rebuild)"]
+    B --> G["Checkov IaC and Kubernetes Scan"]
     D --> H["Hadolint Dockerfile Check"]
     F --> I["Update Kubernetes Image Tags"]
     G --> I
@@ -249,7 +251,11 @@ It then commits the manifest change to the repository.
 
 This allows the deployment configuration to reference the newly built application images.
 
-**Pipeline note:** Several linting and security jobs currently use non-blocking settings. These checks provide automated findings, but a successful workflow does not guarantee that all vulnerabilities or configuration issues have been eliminated.
+**Pipeline notes:**
+
+- Several linting and security jobs currently use non-blocking settings. These checks provide automated findings, but a successful workflow does not guarantee that all vulnerabilities or configuration issues have been eliminated.
+- The Trivy job rebuilds the Docker image locally on its runner and scans that local image. It does not scan the exact GHCR-published image digest.
+- The Terraform Checkov scan does not download external Terraform modules, so it does not inspect the internals of those external modules.
 
 ## 🔄 GitOps with Argo CD
 
