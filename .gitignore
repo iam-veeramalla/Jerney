@@ -7,7 +7,6 @@ dist/
 terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.backup
-terraform/.terraform.lock.hcl
 terraform/crash.log
 
 # Docker
@@ -16,3 +15,9 @@ terraform/crash.log
 # OS
 .DS_Store
 Thumbs.db
+
+#bootstrap
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
